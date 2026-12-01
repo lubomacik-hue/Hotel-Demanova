@@ -321,6 +321,8 @@ function dayState(c){
 }
 function dim(y,m){return new Date(y,m+1,0).getDate();}
 function r1(n){return Math.round(n*100)/100;}
+/* prestávka: 0.5 / 1.0, ale aj 0.25 pri dorovnaní na 6 h */
+function bk(n){return Number.isInteger(Math.round(n*100)/50)?n.toFixed(1):n.toFixed(2);}
 function h2(n){return r1(n).toFixed(2);}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 
@@ -608,7 +610,7 @@ function patchRow(day){
   const set=(id,v)=>{const el=$(id);if(el&&el.value!==v)el.value=v;};
   const txt=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
   set("arr-"+day,r.arr);set("dep-"+day,r.dep);set("po-"+day,r.po);set("pd-"+day,r.pd);set("note-"+day,r.note);
-  txt("brk-"+day,r.brk?r.brk.toFixed(1):"—");txt("wrk-"+day,r.worked?h2(r.worked):"—");
+  txt("brk-"+day,r.brk?bk(r.brk):"—");txt("wrk-"+day,r.worked?h2(r.worked):"—");
   [["lunch","lu-"],["dinner","di-"]].forEach(([f,pre])=>{const b=$(pre+day);if(b){b.classList.toggle("on",r[f]);b.textContent=r[f]?"✕":"";b.setAttribute("aria-pressed",r[f]?"true":"false");}});
   txt("ft-tw",h2(sm.tw));txt("ft-lu",sm.lunch);txt("ft-di",sm.dinner);
 }
@@ -730,7 +732,7 @@ function gridHtml(rs,sm){
       <td class="date"${r.holName?` title="${esc(r.holName)}"`:""}><span class="dnum">${d}.</span><span class="dow">${DOW[r.dow]}</span>${r.hol?'<span class="holTag">●</span>':''}${r.split||st.splitOpen[r.dd]?"":`<button class="splitBtn" tabindex="-1" title="Pridať pauzu doma (trhačka)" aria-label="Pridať pauzu doma ${d}." onclick="addSplit(${d})">+</button>`}</td>
       <td><input class="timeText" id="arr-${d}" type="text" inputmode="numeric" autocomplete="off" value="${r.arr}" placeholder="–:–" aria-label="Príchod ${d}." onfocus="this.select()" onkeydown="cellKey(event,'arr-',${d})" onchange="setCell(${d},'arr',parseTime(this.value))"></td>
       <td><input class="timeText" id="dep-${d}" type="text" inputmode="numeric" autocomplete="off" value="${r.dep}" placeholder="–:–" aria-label="Odchod ${d}." onfocus="this.select()" onkeydown="cellKey(event,'dep-',${d})" onchange="setCell(${d},'dep',parseTime(this.value))"></td>
-      <td class="num" style="opacity:.7" id="brk-${d}">${r.brk?r.brk.toFixed(1):"—"}</td>
+      <td class="num" style="opacity:.7" id="brk-${d}">${r.brk?bk(r.brk):"—"}</td>
       <td class="num" style="font-weight:700" id="wrk-${d}">${r.worked?h2(r.worked):"—"}</td>
       <td><button class="xbtn ${r.lunch?'on':''}" id="lu-${d}" aria-label="Obed ${d}." aria-pressed="${r.lunch}" onclick="toggleCell(${d},'lunch')">${r.lunch?"✕":""}</button></td>
       <td><button class="xbtn ${r.dinner?'on':''}" id="di-${d}" aria-label="Večera ${d}." aria-pressed="${r.dinner}" onclick="toggleCell(${d},'dinner')">${r.dinner?"✕":""}</button></td>
@@ -876,7 +878,7 @@ async function printEmps(ids){
       const e=v=>v?`<td>${v}</td>`:`<td class="mut">–</td>`;
       body+=`<tr class="${cls}">
         <td class="pd"><b>${r.day}.</b> <span>${DOW[r.dow]}</span></td>
-        ${e(r.arr)}${e(r.dep)}${sp?e(r.po)+e(r.pd):""}${e(r.brk?r.brk.toFixed(1):"")}
+        ${e(r.arr)}${e(r.dep)}${sp?e(r.po)+e(r.pd):""}${e(r.brk?bk(r.brk):"")}
         ${r.worked?`<td class="pb">${h2(r.worked)}</td>`:`<td class="mut">–</td>`}
         <td>${r.lunch?"✕":""}</td><td>${r.dinner?"✕":""}</td>
         <td class="pn">${note}</td></tr>`;
