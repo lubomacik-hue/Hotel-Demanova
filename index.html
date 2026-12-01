@@ -288,7 +288,7 @@ function parseTime(raw){
 }
 /* prestávka: nad 6 h → 0,5 h, nad 12,5 h → 1 h (počíta sa z dĺžky zmeny od príchodu po odchod) */
 function breakFor(w){if(w>12.5)return 1;if(w>6)return 0.5;return 0;}
-function shift(arr,dep){const a=toMin(arr),d0=toMin(dep);if(a===null||d0===null)return null;let d=d0;if(d<=a)d+=1440;const gm=d-a;if(gm<=0)return null;const gh=gm/60;const brk=breakFor(gh);let night=0;for(let mm=a;mm<d;mm++){const t=((mm%1440)+1440)%1440;if(t>=1320||t<360)night++;}return{brk,worked:gh-brk,night:night/60};}
+function shift(arr,dep){const a=toMin(arr),d0=toMin(dep);if(a===null||d0===null)return null;let d=d0;if(d<=a)d+=1440;const gm=d-a;if(gm<=0)return null;const gh=gm/60;let brk=breakFor(gh);if(gh>6&&gh-brk<6)brk=gh-6; /* po strhnutí prestávky nikdy menej ako 6 h */let night=0;for(let mm=a;mm<d;mm++){const t=((mm%1440)+1440)%1440;if(t>=1320||t<360)night++;}return{brk,worked:gh-brk,night:night/60};}
 /* trhačka = príchod (arr), konečný odchod (dep) a pauza doma od (po) – do (pd).
    Odpracované = od príchodu po odchod mínus pauza doma; automatická prestávka sa v ten deň nepočíta.
    Stĺpec Prest. ukazuje dĺžku pauzy. */
@@ -769,7 +769,7 @@ function summaryHtml(rs,sm){
     <tr class="accent"><td>Nadčas (nad fond)</td><td class="v">${h2(sm.overtime)} h</td></tr>
   </tbody></table>
   <div class="sumNote">Obedy: <b>${sm.lunch}</b> · Večere: <b>${sm.dinner}</b> · Strava spolu: <b>${sm.lunch+sm.dinner}</b></div>
-  <div class="sumNote2">Prestávka automaticky: nad 6 h → 0,5 h, nad 12,5 h → 1 h. Pri trhačke sa namiesto toho odpočíta pauza doma (od – do). Nadčas = odpracované hodiny nad mesačný pracovný fond.</div>
+  <div class="sumNote2">Prestávka automaticky: nad 6 h → 0,5 h (po strhnutí však vždy aspoň 6 h), nad 12,5 h → 1 h. Pri trhačke sa namiesto toho odpočíta pauza doma (od – do). Nadčas = odpracované hodiny nad mesačný pracovný fond.</div>
   ${holNote()}
   </div>`;
 }
