@@ -291,7 +291,7 @@ function breakFor(w){if(w>12.5)return 1;if(w>6)return 0.5;return 0;}
 function shift(arr,dep){const a=toMin(arr),d0=toMin(dep);if(a===null||d0===null)return null;let d=d0;if(d<=a)d+=1440;const gm=d-a;if(gm<=0)return null;const gh=gm/60;let brk=breakFor(gh);if(gh>6&&gh-brk<6)brk=gh-6; /* po strhnutí prestávky nikdy menej ako 6 h */let night=0;for(let mm=a;mm<d;mm++){const t=((mm%1440)+1440)%1440;if(t>=1320||t<360)night++;}return{brk,worked:gh-brk,night:night/60};}
 /* trhačka = príchod (arr), konečný odchod (dep) a pauza doma od (po) – do (pd).
    Odpracované = od príchodu po odchod mínus pauza doma; automatická prestávka sa v ten deň nepočíta.
-   Stĺpec Prest. ukazuje dĺžku pauzy. */
+   Pauza doma sa NEukazuje v stĺpci Prest. – odráža sa len v odpracovaných hodinách. */
 function gapH(a,b){let g=toMin(b)-toMin(a);if(g<0)g+=1440;return g/60;}
 function nightIn(a,b){const x=toMin(a),y0=toMin(b);if(x===null||y0===null)return 0;let y=y0;if(y<=x)y+=1440;let n=0;for(let m=x;m<y;m++){const t=m%1440;if(t>=1320||t<360)n++;}return n/60;}
 function dayCalc(c){
@@ -300,7 +300,7 @@ function dayCalc(c){
   const gross=s.worked+s.brk;
   const pause=c.po&&c.pd?gapH(c.po,c.pd):0;
   const worked=Math.max(0,gross-pause);
-  return{brk:pause,worked,night:Math.max(0,s.night-(c.po&&c.pd?nightIn(c.po,c.pd):0))};
+  return{brk:0,pause,worked,night:Math.max(0,s.night-(c.po&&c.pd?nightIn(c.po,c.pd):0))};
 }
 /* staršie záznamy s 2. príchodom/odchodom (arr2/dep2) prevedie na pauzu */
 function normDay(c){
